@@ -1,0 +1,99 @@
+@{
+    ViewData["Title"] = "Панель действий";
+}
+
+<section class="card">
+    <h1 class="h1">Действия через n8n webhook</h1>
+    <p class="muted">
+        Нажмите кнопку — сервер вызовет соответствующий webhook в n8n и вернёт ответ ниже.
+    </p>
+
+    <div class="grid">
+        <div class="group">
+            <button class="btn btn-group" type="button" data-toggle="courses" aria-expanded="false" aria-controls="courses-panel">
+                Курсы
+            </button>
+            <div id="courses-panel" class="subgrid is-collapsed" role="region" aria-label="Курсы">
+                <button class="btn btn-sub" data-action="/api/n8n/open-courses-table" data-render-table="courses" data-waiting-message="Загружаю таблицу курсов…">Открыть таблицу с курсами</button>
+            </div>
+        </div>
+
+        <div class="group">
+            <button class="btn btn-group" type="button" data-toggle="topics" aria-expanded="false" aria-controls="topics-panel">
+                Темы
+            </button>
+            <div id="topics-panel" class="subgrid is-collapsed" role="region" aria-label="Темы">
+                <button class="btn btn-sub" data-action="/api/n8n/open-topics-table" data-render-table="topics" data-waiting-message="Загружаю таблицу тем…">Открыть таблицу с темами</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="center-actions">
+        <button class="btn btn-primary-large" data-action="/api/n8n/build-schedule" data-render-table="schedule" data-waiting-message="Загружаю таблицу со связями…">Открыть таблицу со связями</button>
+        <button class="btn btn-secondary btn-small is-hidden" data-action="/api/n8n/validate">Проверить на ошибки</button>
+    </div>
+
+    <div class="result">
+        <div class="result-head">
+            <div class="label">Результат</div>
+            <button id="clear" class="btn btn-ghost" type="button">Очистить</button>
+        </div>
+        <div class="output-wrap">
+            <div id="output-spinner" class="output-spinner is-hidden" aria-hidden="true"></div>
+            <pre id="output" class="code">Ожидаю действие…</pre>
+        </div>
+        <div id="table-panel" class="table-panel is-hidden" aria-live="polite">
+            <div class="table-toolbar">
+                <div id="table-title" class="table-title"></div>
+                <div id="table-toolbar-actions" class="table-toolbar-actions is-hidden">
+                    <button type="button" id="table-add-row" class="btn btn-ghost">Добавить строку</button>
+                    <button type="button" id="table-reset" class="btn btn-ghost">Сбросить изменения</button>
+                    <button type="button" id="table-save-sheets" class="btn btn-primary-save is-hidden">Сохранить в Google Sheets</button>
+                    <button type="button" id="table-duplicate-sheets" class="btn btn-duplicate is-hidden">Дублировать таблицу</button>
+                </div>
+            </div>
+            <p id="table-hint" class="table-hint is-hidden">Ячейки можно редактировать (в том числе несколько строк в одной). Сохранение и дублирование листа — через n8n.</p>
+            <div class="table-area">
+                <div id="study-order-indicator" class="study-order-indicator is-hidden" aria-hidden="true">
+                    <div class="study-order-text">порядок изучения</div>
+                    <div class="study-order-arrow">↓</div>
+                </div>
+                <div class="table-wrap">
+                    <table id="data-table" class="data-table">
+                        <thead id="data-table-head"></thead>
+                        <tbody id="data-table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div id="individual-plan-modal" class="modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="individual-plan-modal-title">
+    <div class="modal-backdrop" data-close-individual-plan-modal></div>
+    <div class="modal-card">
+        <h2 id="individual-plan-modal-title" class="modal-title">Назовите индивидуальный план</h2>
+        <p class="modal-muted">План будет создан в n8n на основе выбранной строки темы.</p>
+        <label class="modal-label" for="individual-plan-input">Название плана</label>
+        <input type="text" id="individual-plan-input" class="modal-input" autocomplete="off" placeholder="Например, План_Иванов" />
+        <div class="modal-actions">
+            <button type="button" id="individual-plan-cancel" class="btn btn-ghost">Отмена</button>
+            <button type="button" id="individual-plan-next" class="btn btn-primary-large">Далее</button>
+        </div>
+    </div>
+</div>
+
+<div id="sheet-name-modal" class="modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="sheet-name-modal-title">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-card">
+        <h2 id="sheet-name-modal-title" class="modal-title">Назовите новый лист</h2>
+        <p class="modal-muted">Таблица со связями будет скопирована на новый лист в Google Sheets с этим именем.</p>
+        <label class="modal-label" for="sheet-name-input">Название листа</label>
+        <input type="text" id="sheet-name-input" class="modal-input" autocomplete="off" placeholder="Например, Связи_весна" />
+        <div class="modal-actions">
+            <button type="button" id="sheet-name-cancel" class="btn btn-ghost">Отмена</button>
+            <button type="button" id="sheet-name-next" class="btn btn-primary-large">Далее</button>
+        </div>
+    </div>
+</div>
+
